@@ -219,6 +219,9 @@ public class CreateMojo extends AbstractScmMojo {
     @Parameter(property = "maven.buildNumber.scmBranchPropertyName", defaultValue = "scmBranch")
     private String scmBranchPropertyName;
 
+    @Parameter(property = "maven.buildNumber.scmBranchNamePattern")
+    protected String scmBranchNamePattern;
+
     // ////////////////////////////////////// internal maven components ///////////////////////////////////
 
     /**
@@ -589,11 +592,18 @@ public class CreateMojo extends AbstractScmMojo {
 
     protected String filterBranchFromScmUrl(String scmUrl) {
         String scmBranch = "UNKNOWN";
-
-        if (scmUrl != null && scmUrl.contains("/trunk")) {
+        if (!scmUrl.endsWith("/")) {
+            scmUrl += "/";
+        }
+        if (scmUrl.contains("/trunk/")) {
             scmBranch = "trunk";
-        } else if (scmUrl != null && (scmUrl.contains("/branches") || scmUrl.contains("/tags"))) {
+        } else if (scmUrl.contains("/branches/") || scmUrl.contains("/tags/")) {
             scmBranch = scmUrl.replaceFirst(".*((branches|tags)/[^/]*).*", "$1");
+        } else if (!Utils.isBlank(scmBranchNamePattern)) {
+            scmBranch = scmUrl.replaceFirst(scmBranchNamePattern, "$1");
+        }
+        if (scmBranch.endsWith("/")) {
+            scmBranch = scmBranch.substring(0, scmBranch.length() - 1);
         }
         return scmBranch;
     }
@@ -698,5 +708,9 @@ public class CreateMojo extends AbstractScmMojo {
 
     public void setFailTheBuild(boolean failTheBuild) {
         this.failTheBuild = failTheBuild;
+    }
+
+    public void setScmBranchNamePattern(String scmBranchNamePattern) {
+        this.scmBranchNamePattern = scmBranchNamePattern;
     }
 }
