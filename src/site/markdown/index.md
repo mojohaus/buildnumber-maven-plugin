@@ -1,6 +1,3 @@
-title: Introduction
-author: Olivier Lamy
-
 # Introduction
 
 This mojo is designed to get a unique build number for each time you build your project. So while your
