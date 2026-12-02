@@ -59,7 +59,6 @@ import org.apache.maven.scm.provider.git.repository.GitScmProviderRepository;
 import org.apache.maven.scm.provider.hg.HgScmProvider;
 import org.apache.maven.scm.provider.hg.HgUtils;
 import org.apache.maven.scm.repository.ScmRepository;
-import org.codehaus.plexus.util.StringUtils;
 
 import static java.lang.Boolean.parseBoolean;
 import static java.lang.Integer.parseInt;
@@ -591,9 +590,9 @@ public class CreateMojo extends AbstractScmMojo {
     protected String filterBranchFromScmUrl(String scmUrl) {
         String scmBranch = "UNKNOWN";
 
-        if (StringUtils.contains(scmUrl, "/trunk")) {
+        if (scmUrl != null && scmUrl.contains("/trunk")) {
             scmBranch = "trunk";
-        } else if (StringUtils.contains(scmUrl, "/branches") || StringUtils.contains(scmUrl, "/tags")) {
+        } else if (scmUrl != null && (scmUrl.contains("/branches") || scmUrl.contains("/tags"))) {
             scmBranch = scmUrl.replaceFirst(".*((branches|tags)/[^/]*).*", "$1");
         }
         return scmBranch;

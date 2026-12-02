@@ -46,7 +46,6 @@ import org.apache.maven.settings.building.SettingsProblem;
 import org.apache.maven.settings.crypto.DefaultSettingsDecryptionRequest;
 import org.apache.maven.settings.crypto.SettingsDecrypter;
 import org.apache.maven.settings.crypto.SettingsDecryptionResult;
-import org.codehaus.plexus.util.StringUtils;
 
 public abstract class AbstractScmMojo extends AbstractMojo {
     /**
@@ -195,9 +194,9 @@ public abstract class AbstractScmMojo extends AbstractMojo {
     }
 
     protected ScmRepository getScmRepository() throws ScmException {
-        String repoUrl = StringUtils.isBlank(this.scmConnectionUrl) ? scmDeveloperConnectionUrl : scmConnectionUrl;
+        String repoUrl = Utils.isBlank(this.scmConnectionUrl) ? scmDeveloperConnectionUrl : scmConnectionUrl;
         ScmRepository repository = scmManager.makeScmRepository(
-                StringUtils.isBlank(repoUrl) ? (ignoreEmptyScmUrl ? "scm:" + scmProvider + ":" : "") : repoUrl);
+                Utils.isBlank(repoUrl) ? (ignoreEmptyScmUrl ? "scm:" + scmProvider + ":" : "") : repoUrl);
 
         ScmProviderRepository scmRepo = repository.getProviderRepository();
 
@@ -265,7 +264,7 @@ public abstract class AbstractScmMojo extends AbstractMojo {
             commandParameters.setInt(CommandParameter.SCM_SHORT_REVISION_LENGTH, this.shortRevisionLength);
         }
 
-        if (!StringUtils.isBlank(scmTag) && !"HEAD".equals(scmTag)) {
+        if (!Utils.isBlank(scmTag) && !"HEAD".equals(scmTag)) {
             commandParameters.setScmVersion(CommandParameter.SCM_VERSION, new ScmTag(scmTag));
         }
 

@@ -25,8 +25,6 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.TimeZone;
 
-import org.codehaus.plexus.util.StringUtils;
-
 public final class Utils {
     private Utils() {}
 
@@ -39,7 +37,7 @@ public final class Utils {
             now = Calendar.getInstance().getTime();
         }
 
-        if (StringUtils.isBlank(timestampFormat)) {
+        if (isBlank(timestampFormat)) {
             return String.valueOf(now.getTime());
         } else {
             SimpleDateFormat dateFormat = new SimpleDateFormat(timestampFormat);
@@ -50,9 +48,24 @@ public final class Utils {
 
     private static TimeZone getTimeZone(String timeZoneId) {
         TimeZone timeZone = TimeZone.getDefault();
-        if (StringUtils.isNotBlank(timeZoneId)) {
+        if (!isBlank(timeZoneId)) {
             timeZone = TimeZone.getTimeZone(timeZoneId);
         }
         return timeZone;
+    }
+
+    /**
+     * Tells whether a string is {@code null}, empty or only white space.
+     */
+    static boolean isBlank(String value) {
+        if (value == null) {
+            return true;
+        }
+        for (int i = 0; i < value.length(); i++) {
+            if (!Character.isWhitespace(value.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
     }
 }
