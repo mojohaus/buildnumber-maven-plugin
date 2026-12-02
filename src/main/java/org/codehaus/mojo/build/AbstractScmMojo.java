@@ -21,7 +21,6 @@ package org.codehaus.mojo.build;
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 import javax.inject.Inject;
-import javax.inject.Named;
 
 import java.io.File;
 
@@ -43,9 +42,11 @@ import org.apache.maven.scm.provider.git.repository.GitScmProviderRepository;
 import org.apache.maven.scm.repository.ScmRepository;
 import org.apache.maven.settings.Server;
 import org.apache.maven.settings.Settings;
+import org.apache.maven.settings.building.SettingsProblem;
+import org.apache.maven.settings.crypto.DefaultSettingsDecryptionRequest;
+import org.apache.maven.settings.crypto.SettingsDecrypter;
+import org.apache.maven.settings.crypto.SettingsDecryptionResult;
 import org.codehaus.plexus.util.StringUtils;
-import org.sonatype.plexus.components.sec.dispatcher.SecDispatcher;
-import org.sonatype.plexus.components.sec.dispatcher.SecDispatcherException;
 
 public abstract class AbstractScmMojo extends AbstractMojo {
     /**
@@ -158,14 +159,8 @@ public abstract class AbstractScmMojo extends AbstractMojo {
     @Parameter(property = "maven.buildNumber.scmProvider", defaultValue = "git")
     private String scmProvider;
 
-    /**
-     * Maven Security Dispatcher
-     *
-     * @since 1.4
-     */
     @Inject
-    @Named("mng-4384")
-    private SecDispatcher securityDispatcher;
+    private SettingsDecrypter settingsDecrypter;
 
     /**
      * Load username password from settings.
@@ -183,20 +178,20 @@ public abstract class AbstractScmMojo extends AbstractMojo {
             Server server = this.settings.getServer(host);
 
             if (server != null) {
-                setPasswordIfNotEmpty(repo, decrypt(server.getPassword(), host));
+                setPasswordIfNotEmpty(repo, decrypt(server).getPassword());
 
                 setUserIfNotEmpty(repo, server.getUsername());
             }
         }
     }
 
-    private String decrypt(String str, String server) {
-        try {
-            return securityDispatcher.decrypt(str);
-        } catch (SecDispatcherException e) {
-            getLog().warn("Failed to decrypt password/passphrase for server " + server + ", using auth token as is");
-            return str;
+    private Server decrypt(Server server) {
+        SettingsDecryptionResult result = settingsDecrypter.decrypt(new DefaultSettingsDecryptionRequest(server));
+        for (SettingsProblem problem : result.getProblems()) {
+            getLog().warn("Failed to decrypt password/passphrase for server " + server.getId()
+                    + ", using auth token as is: " + problem.getMessage());
         }
+        return result.getServer();
     }
 
     protected ScmRepository getScmRepository() throws ScmException {
