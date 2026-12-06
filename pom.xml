@@ -173,13 +173,13 @@
     <dependency>
       <groupId>org.codehaus.plexus</groupId>
       <artifactId>plexus-utils</artifactId>
-      <version>4.2.0</version>
+      <version>4.3.0</version>
     </dependency>
     <!-- Not referenced by the code: the XML classes that plexus-utils 4.x no longer contains. -->
     <dependency>
       <groupId>org.codehaus.plexus</groupId>
       <artifactId>plexus-xml</artifactId>
-      <version>3.1.1</version>
+      <version>3.1.2</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>
