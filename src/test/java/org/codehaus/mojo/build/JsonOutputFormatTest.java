@@ -2,6 +2,7 @@ package org.codehaus.mojo.build;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Properties;
 
@@ -53,6 +54,6 @@ class JsonOutputFormatTest {
     private String writePropertiesToString() throws IOException {
         ByteArrayOutputStream bytesOut = new ByteArrayOutputStream();
         outputFormat.write(properties, bytesOut);
-        return new String(bytesOut.toByteArray(), "UTF-8");
+        return new String(bytesOut.toByteArray(), StandardCharsets.UTF_8);
     }
 }
