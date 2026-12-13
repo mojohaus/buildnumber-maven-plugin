@@ -27,7 +27,7 @@
               <goal>create-metadata</goal>
             </goals>
             <configuration>
-              <detectedOutputFormat>true</detectedOutputFormat>
+              <autoDetectOutputFormat>true</autoDetectOutputFormat>
               <revisionOnScmFailure>UNKNOWN</revisionOnScmFailure>
               <!-- see outputDirectory + outputName for the default outputFile -->
               <outputFiles>
