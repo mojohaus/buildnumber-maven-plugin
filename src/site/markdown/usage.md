@@ -241,7 +241,8 @@ pattern. With a pattern, the date is converted to UTC.
 ```
 
 For Git, the date is the author date of the last commit that is not a merge. For Subversion, it is the last changed
-date that `svn info` reports. Mercurial provides no date, so the plugin logs a warning and does not set the property.
+date that `svn info` reports, with the UTC offset of the build machine unless you set a pattern. Mercurial and the
+svnjava provider give no date, so the plugin logs a warning and does not set the property.
 
 Git short revision ID
 ---------------------
