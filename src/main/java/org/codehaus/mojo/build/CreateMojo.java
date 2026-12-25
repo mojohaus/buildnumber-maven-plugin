@@ -237,19 +237,29 @@ public class CreateMojo extends AbstractScmMojo {
 
     /**
      * You can rename the revisionTimestamp property name to another property name if desired.
+     *
+     * @since 3.4.2
      */
     @Parameter(property = "maven.buildNumber.revisionTimestampPropertyName", defaultValue = "revisionTimestamp")
     private String revisionTimestampPropertyName;
 
     /**
-     * Apply this {@link java.time.format.DateTimeFormatter} to the revisionTimestamp.
+     * Apply this {@link java.time.format.DateTimeFormatter} pattern to the revisionTimestamp. The date is converted to
+     * UTC first. If not set, the value is in ISO 8601 format with the offset that the SCM reports, for example
+     * <code>2026-07-29T18:40:00-03:00</code>.
+     *
+     * @since 3.4.2
      */
     @Parameter(property = "maven.buildNumber.revisionTimestampFormat")
     private String revisionTimestampFormat;
 
     /**
-     * If this is made true, then the plugin will attempt to get the timestamp from the last commited
-     * revision and store in the 'revisionTimestampPropertyName' property
+     * If this is made true, the date of the last change is read from the SCM and stored in the property named by
+     * <code>revisionTimestampPropertyName</code>. For Git it is the author date of the last commit that is not a merge,
+     * for Subversion the last changed date that <code>svn info</code> reports. If the SCM gives no date, as with
+     * Mercurial, the property is not set and a warning is logged.
+     *
+     * @since 3.4.2
      */
     @Parameter(property = "maven.buildNumber.getRevisionTimestamp", defaultValue = "false")
     private boolean getRevisionTimestamp;
@@ -273,7 +283,7 @@ public class CreateMojo extends AbstractScmMojo {
 
     private boolean useScm;
 
-    private OffsetDateTime revisionTimestamp;
+    private String revisionTimestamp;
 
     @Override
     public void execute() throws MojoExecutionException, MojoFailureException {
@@ -339,11 +349,7 @@ public class CreateMojo extends AbstractScmMojo {
         }
 
         if (getRevisionTimestamp) {
-            try {
-                revisionTimestamp = getScmLastChangedDateTime();
-            } catch (ScmException e) {
-                getLog().warn("Error getting SCM last changed datetime: " + e);
-            }
+            revisionTimestamp = createRevisionTimestamp();
         }
 
         if (project != null) {
@@ -442,13 +448,9 @@ public class CreateMojo extends AbstractScmMojo {
         }
         project.getProperties().put(timestampPropertyName, timestamp);
 
-        if (getRevisionTimestamp) {
-            String revisionTimestampStr = String.valueOf(revisionTimestamp);
-            if (revisionTimestampFormat != null) {
-                revisionTimestampStr = Utils.createTimestamp(revisionTimestampFormat, revisionTimestamp);
-            }
-            getLog().info(MessageFormat.format("Storing revisionTimestamp: {0}", revisionTimestampStr));
-            project.getProperties().put(revisionTimestampPropertyName, revisionTimestampStr);
+        if (revisionTimestamp != null) {
+            getLog().info("Storing revisionTimestamp: " + revisionTimestamp);
+            project.getProperties().put(revisionTimestampPropertyName, revisionTimestamp);
         }
 
         String scmBranch = getScmBranch();
@@ -466,8 +468,29 @@ public class CreateMojo extends AbstractScmMojo {
                 nextProj.getProperties().put(this.timestampPropertyName, timestamp);
                 nextProj.getProperties().put(this.scmBranchPropertyName, scmBranch);
                 nextProj.getProperties().put(this.buildTaintedPropertyName, taintedValue);
+                if (revisionTimestamp != null) {
+                    nextProj.getProperties().put(this.revisionTimestampPropertyName, revisionTimestamp);
+                }
             }
         }
+    }
+
+    /**
+     * Returns {@code null}, after a warning, if the SCM gives no date for the last change.
+     */
+    private String createRevisionTimestamp() {
+        String reason = "the SCM provider reports no date";
+        try {
+            OffsetDateTime dateTime = getScmLastChangedDateTime();
+            if (dateTime != null) {
+                return Utils.createTimestamp(revisionTimestampFormat, dateTime);
+            }
+        } catch (ScmException e) {
+            reason = e.getMessage();
+        }
+        getLog().warn("Cannot get the date of the last change, not setting the " + revisionTimestampPropertyName
+                + " property: " + reason);
+        return null;
     }
 
     private void changeProviderImplementation() {

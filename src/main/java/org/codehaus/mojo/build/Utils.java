@@ -22,6 +22,7 @@ package org.codehaus.mojo.build;
  */
 import java.text.SimpleDateFormat;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.Calendar;
 import java.util.Date;
@@ -49,11 +50,12 @@ public final class Utils {
     }
 
     public static String createTimestamp(String timestampFormat, OffsetDateTime dateTime) {
-        if (StringUtils.isBlank(timestampFormat)) {
-            return String.valueOf(dateTime);
+        if (isBlank(timestampFormat)) {
+            // unlike OffsetDateTime.toString(), keeps the seconds when they are zero
+            return DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(dateTime);
         } else {
-            DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern(timestampFormat);
-            return dateTime.format(dateFormat);
+            // the offset of the date may depend on the time zone of the machine, as with "svn info"
+            return DateTimeFormatter.ofPattern(timestampFormat).format(dateTime.atZoneSameInstant(ZoneOffset.UTC));
         }
     }
 

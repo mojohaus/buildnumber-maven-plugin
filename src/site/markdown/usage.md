@@ -216,6 +216,33 @@ capturing group is the branch name:
 For the URL `https://svn.example.org/project/dev-branches/1.2.x/module`, `${scmBranch}` is `dev-branches/1.2.x`. If the
 expression is not found in the URL, the branch name is resolved as without the parameter.
 
+Revision timestamp
+------------------
+
+The `timestamp` property holds the time of the build. To store the date of the last change in the SCM as well, set
+`getRevisionTimestamp` (since 3.4.2):
+
+```xml
+<configuration>
+  <getRevisionTimestamp>true</getRevisionTimestamp>
+</configuration>
+```
+
+The date is stored in `${revisionTimestamp}` in ISO 8601 format, for example `2026-07-29T18:40:00-03:00`. Use
+`revisionTimestampPropertyName` to choose another property name, and `revisionTimestampFormat` to set a
+[DateTimeFormatter](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/format/DateTimeFormatter.html)
+pattern. With a pattern, the date is converted to UTC.
+
+```xml
+<configuration>
+  <getRevisionTimestamp>true</getRevisionTimestamp>
+  <revisionTimestampFormat>yyyyMMdd-HHmm</revisionTimestampFormat>
+</configuration>
+```
+
+For Git, the date is the author date of the last commit that is not a merge. For Subversion, it is the last changed
+date that `svn info` reports. Mercurial provides no date, so the plugin logs a warning and does not set the property.
+
 Git short revision ID
 ---------------------
 
