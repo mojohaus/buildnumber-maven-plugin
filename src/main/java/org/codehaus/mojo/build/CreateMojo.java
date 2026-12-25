@@ -35,6 +35,8 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Properties;
 import java.util.TimeZone;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.plugin.MojoExecutionException;
@@ -219,8 +221,17 @@ public class CreateMojo extends AbstractScmMojo {
     @Parameter(property = "maven.buildNumber.scmBranchPropertyName", defaultValue = "scmBranch")
     private String scmBranchPropertyName;
 
+    /**
+     * A regular expression for Subversion repositories that do not use the <code>trunk</code>, <code>branches</code>
+     * and <code>tags</code> layout. It is searched for in the SCM URL, and if it is found, its first capturing group is
+     * the branch name. Otherwise, also when the expression has no group, the branch name is resolved as without this
+     * parameter. It applies only where the branch name is taken from the URL: for Git and Mercurial the branch is read
+     * from the SCM.
+     *
+     * @since 3.4.2
+     */
     @Parameter(property = "maven.buildNumber.scmBranchNamePattern")
-    protected String scmBranchNamePattern;
+    private String scmBranchNamePattern;
 
     // ////////////////////////////////////// internal maven components ///////////////////////////////////
 
@@ -591,19 +602,19 @@ public class CreateMojo extends AbstractScmMojo {
     }
 
     protected String filterBranchFromScmUrl(String scmUrl) {
+        if (scmUrl != null && !Utils.isBlank(scmBranchNamePattern)) {
+            Matcher matcher = Pattern.compile(scmBranchNamePattern).matcher(scmUrl);
+            if (matcher.find() && matcher.groupCount() > 0 && matcher.group(1) != null) {
+                return matcher.group(1);
+            }
+        }
+
         String scmBranch = "UNKNOWN";
-        if (!scmUrl.endsWith("/")) {
-            scmUrl += "/";
-        }
-        if (scmUrl.contains("/trunk/")) {
+
+        if (scmUrl != null && scmUrl.contains("/trunk")) {
             scmBranch = "trunk";
-        } else if (scmUrl.contains("/branches/") || scmUrl.contains("/tags/")) {
+        } else if (scmUrl != null && (scmUrl.contains("/branches") || scmUrl.contains("/tags"))) {
             scmBranch = scmUrl.replaceFirst(".*((branches|tags)/[^/]*).*", "$1");
-        } else if (!Utils.isBlank(scmBranchNamePattern)) {
-            scmBranch = scmUrl.replaceFirst(scmBranchNamePattern, "$1");
-        }
-        if (scmBranch.endsWith("/")) {
-            scmBranch = scmBranch.substring(0, scmBranch.length() - 1);
         }
         return scmBranch;
     }

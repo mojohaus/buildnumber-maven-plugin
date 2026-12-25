@@ -167,7 +167,7 @@ class TestCreateMojo {
     }
 
     @Test
-    public void testFilterNoneStdBranchFromScmUrl() {
+    void filterNonStandardBranchFromScmUrl() {
         CreateMojo mojo = new CreateMojo();
         mojo.setScmBranchNamePattern(".*((dev-trunk)[^/]*).*");
         String scmUrlTrunk = "https://mifos.dev.java.net/svn/mifos/dev-trunk";
@@ -181,7 +181,7 @@ class TestCreateMojo {
     }
 
     @Test
-    public void testFilterNoneStdBranchFromScmUrlWithSubFolder() {
+    void filterNonStandardBranchFromScmUrlWithSubFolder() {
         CreateMojo mojo = new CreateMojo();
         mojo.setScmBranchNamePattern(".*((dev-trunk)[^/]*).*");
         String scmUrlTrunk = "https://mifos.dev.java.net/svn/mifos/dev-trunk/subfolder";
@@ -192,6 +192,41 @@ class TestCreateMojo {
         mojo.setScmBranchNamePattern(".*((dev-tags)/[^/]*).*");
         String scmUrlTag = "https://mifos.dev.java.net/svn/mifos/dev-tags/v1.2.1/subfolder";
         assertEquals("dev-tags/v1.2.1", mojo.filterBranchFromScmUrl(scmUrlTag));
+    }
+
+    @Test
+    void scmBranchNamePatternWithAlternatives() {
+        CreateMojo mojo = new CreateMojo();
+        mojo.setScmBranchNamePattern("/(dev-trunk|dev-(?:branches|tags)/[^/]+)(?:/|$)");
+        String root = "https://svn.example.org/project/";
+        assertEquals("dev-trunk", mojo.filterBranchFromScmUrl(root + "dev-trunk"));
+        assertEquals("dev-branches/1.2.x", mojo.filterBranchFromScmUrl(root + "dev-branches/1.2.x/module"));
+        assertEquals("dev-tags/1.2.1", mojo.filterBranchFromScmUrl(root + "dev-tags/1.2.1"));
+    }
+
+    @Test
+    void nonMatchingScmBranchNamePattern() {
+        CreateMojo mojo = new CreateMojo();
+        mojo.setScmBranchNamePattern("/(dev-trunk)");
+        String root = "https://svn.example.org/project/";
+        assertEquals("trunk", mojo.filterBranchFromScmUrl(root + "trunk-2.x/module"));
+        assertEquals("branches/1.2.x", mojo.filterBranchFromScmUrl(root + "branches/1.2.x"));
+        assertEquals("UNKNOWN", mojo.filterBranchFromScmUrl(root + "module"));
+    }
+
+    @Test
+    void scmBranchNamePatternWithoutGroup() {
+        CreateMojo mojo = new CreateMojo();
+        mojo.setScmBranchNamePattern("dev-trunk");
+        assertEquals("UNKNOWN", mojo.filterBranchFromScmUrl("https://svn.example.org/project/dev-trunk"));
+    }
+
+    @Test
+    void nullScmUrl() {
+        CreateMojo mojo = new CreateMojo();
+        assertEquals("UNKNOWN", mojo.filterBranchFromScmUrl(null));
+        mojo.setScmBranchNamePattern("/(dev-trunk)");
+        assertEquals("UNKNOWN", mojo.filterBranchFromScmUrl(null));
     }
 
     @Test

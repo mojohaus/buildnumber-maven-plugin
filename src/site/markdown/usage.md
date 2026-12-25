@@ -200,6 +200,22 @@ simply get the current date and time.
 
 Here is some additional writeup on [how to version your projects with this plugin](http://apollo.ucalgary.ca/tlcprojectswiki/index.php/Public/Project_Versioning_-_Best_Practices#Build_Versioning). It even details how to access the version number in your code.
 
+Branch name in a non-standard Subversion layout
+-----------------------------------------------
+
+For Subversion, `${scmBranch}` comes from the URL of the working copy, and the plugin knows the `trunk`, `branches` and
+`tags` directories. For other names, set `scmBranchNamePattern` (since 3.4.2) to a regular expression whose first
+capturing group is the branch name:
+
+```xml
+<configuration>
+  <scmBranchNamePattern>/(dev-trunk|dev-(?:branches|tags)/[^/]+)(?:/|$)</scmBranchNamePattern>
+</configuration>
+```
+
+For the URL `https://svn.example.org/project/dev-branches/1.2.x/module`, `${scmBranch}` is `dev-branches/1.2.x`. If the
+expression is not found in the URL, the branch name is resolved as without the parameter.
+
 Git short revision ID
 ---------------------
 
