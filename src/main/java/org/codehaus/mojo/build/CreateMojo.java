@@ -37,6 +37,7 @@ import java.util.Properties;
 import java.util.TimeZone;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.plugin.MojoExecutionException;
@@ -225,8 +226,8 @@ public class CreateMojo extends AbstractScmMojo {
      * A regular expression for Subversion repositories that do not use the <code>trunk</code>, <code>branches</code>
      * and <code>tags</code> layout. It is searched for in the SCM URL, and if it is found, its first capturing group is
      * the branch name. Otherwise, also when the expression has no group, the branch name is resolved as without this
-     * parameter. It applies only where the branch name is taken from the URL: for Git and Mercurial the branch is read
-     * from the SCM.
+     * parameter. It applies only where the branch name is taken from the URL: Git and Mercurial report the branch
+     * themselves, and the URL is used only if they do not, as with a detached HEAD.
      *
      * @since 3.4.2
      */
@@ -598,7 +599,11 @@ public class CreateMojo extends AbstractScmMojo {
                     "Cannot get the branch information from the scm repository : \n" + e.getLocalizedMessage(), e);
         }
 
-        return filterBranchFromScmUrl(scmUrl);
+        try {
+            return filterBranchFromScmUrl(scmUrl);
+        } catch (PatternSyntaxException e) {
+            throw new MojoExecutionException("Invalid scmBranchNamePattern: " + e.getMessage(), e);
+        }
     }
 
     protected String filterBranchFromScmUrl(String scmUrl) {
