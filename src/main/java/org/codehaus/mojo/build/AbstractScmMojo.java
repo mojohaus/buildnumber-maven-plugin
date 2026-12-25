@@ -305,14 +305,14 @@ public abstract class AbstractScmMojo extends AbstractMojo {
 
         InfoScmResult scmResult = info(repository, new ScmFileSet(scmDirectory));
 
+        if (scmResult != null && !scmResult.isSuccess()) {
+            throw new ScmException(scmResult.getProviderMessage() + " " + scmResult.getCommandOutput());
+        }
+
         if (scmResult == null || scmResult.getInfoItems().isEmpty()) {
             return null;
         }
 
-        checkResult(scmResult);
-
-        InfoItem info = scmResult.getInfoItems().get(0);
-
-        return info.getLastChangedDateTime();
+        return scmResult.getInfoItems().get(0).getLastChangedDateTime();
     }
 }

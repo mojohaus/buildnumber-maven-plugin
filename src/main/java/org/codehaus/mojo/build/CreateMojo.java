@@ -257,7 +257,7 @@ public class CreateMojo extends AbstractScmMojo {
      * If this is made true, the date of the last change is read from the SCM and stored in the property named by
      * <code>revisionTimestampPropertyName</code>. For Git it is the author date of the last commit that is not a merge,
      * for Subversion the last changed date that <code>svn info</code> reports. If the SCM gives no date, as with
-     * Mercurial, the property is not set and a warning is logged.
+     * Mercurial or the svnjava provider, the property is not set and a warning is logged.
      *
      * @since 3.4.2
      */
@@ -486,7 +486,9 @@ public class CreateMojo extends AbstractScmMojo {
                 return Utils.createTimestamp(revisionTimestampFormat, dateTime);
             }
         } catch (ScmException e) {
-            reason = e.getMessage();
+            reason = e.getCause() == null
+                    ? e.getMessage()
+                    : e.getMessage() + " " + e.getCause().getMessage();
         }
         getLog().warn("Cannot get the date of the last change, not setting the " + revisionTimestampPropertyName
                 + " property: " + reason);
