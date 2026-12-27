@@ -1,8 +1,5 @@
 # Agent guide for buildnumber-maven-plugin
 
-This file is for automated agents and human contributors working on this repository. It records
-what the code and the POMs do not make obvious.
-
 ## Layout
 
 - One module with the goals `create` (`CreateMojo`), `create-metadata` (`CreateMetadataMojo`),
@@ -14,10 +11,7 @@ what the code and the POMs do not make obvious.
 ## Build gates
 
 - Main code must use the Java 8 API: mojo-parent sets `maven.compiler.release` to 8.
-- Spotless runs on JDK 17 and later only. It applies the formatting in `process-sources` on a local
-  build and checks it when the `CI` environment variable is set. It formats Java with
-  palantir-java-format and also reformats Markdown, so run `mvn spotless:apply` after editing the
-  README or this file.
+- On JDK 17+, `process-sources` formats Java (palantir-java-format) and Markdown locally and checks them when `CI` is set. Run `mvn spotless:apply` after Markdown edits.
 - The plugin compiles against the latest Maven 3.9.x (`mavenVersion`) and declares a literal
   `<prerequisites><maven>3.9.0</maven>`; keep the two apart, so raising `mavenVersion` does not
   raise the prerequisite. Building the plugin itself needs Maven 3.9 (`minimalMavenBuildVersion`).
@@ -25,6 +19,9 @@ what the code and the POMs do not make obvious.
   Branches in this repository build under the push event.
 
 ## Tests
+
+For revision lookup changes, name the SCM provider and check the property the build receives with
+and without revision data.
 
 - JUnit 5 only. The unit tests are `TestCreateMojo` and the output format tests in
   `src/test/java/org/codehaus/mojo/build`.
@@ -60,24 +57,20 @@ what the code and the POMs do not make obvious.
 
 ## Documentation updates
 
-A change that users or contributors can notice ships with the documentation it affects, in the
-same pull request. A refactor with no visible effect needs none.
+Update affected docs in the same PR for user or contributor changes. Internal refactors need no docs.
 
 - A new goal, parameter or default: the mojo Javadoc, which becomes the goal page, and the goal
   list in `src/site/markdown/index.md`.
 - New or changed usage: an example in `src/site/markdown/usage.md`; a recurring question goes in
   `src/site/markdown/faq.md`. The site pages are plain Markdown, so write the plugin version in
   examples as `<version><!-- latest release --></version>`, never as a number.
-- A page added, removed or renamed: the menu in `src/site/site.xml`. Never rename a published
-  page; its URL is linked from elsewhere.
-- The Maven or Java requirement, or how to build and release: `README.md`.
-- A new convention, build gate or test fixture: this file.
+- Update the menu in `src/site/site.xml` when pages change. Preserve published URLs.
+- Keep requirements, build and release steps in `README.md`.
+- Record new conventions, gates and fixtures here.
 
 Check the result with `mvn site` and open `target/site/index.html`.
 
 ## Pull requests
 
-- Pull requests are squash- or rebase-merged; merge commits are disabled. Release Drafter builds
-  the release notes from the titles and labels, so the title should describe the change for a
-  user.
+- Squash or rebase only. Release Drafter uses PR titles and labels, so describe the change for users.
 
