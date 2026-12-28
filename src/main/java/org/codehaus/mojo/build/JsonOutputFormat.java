@@ -1,6 +1,8 @@
 package org.codehaus.mojo.build;
 
-import java.io.*;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 
@@ -8,6 +10,8 @@ import com.google.gson.Gson;
 import com.google.gson.stream.JsonWriter;
 
 public class JsonOutputFormat extends OutputFormat {
+    private static final Gson GSON = new Gson();
+
     @Override
     public boolean handles(String fileName) {
         return fileName.endsWith(".json");
@@ -15,12 +19,12 @@ public class JsonOutputFormat extends OutputFormat {
 
     @Override
     public void write(Properties props, OutputStream out) throws IOException {
-        Gson gson = new Gson();
-        try (JsonWriter jsonWriter = gson.newJsonWriter(new OutputStreamWriter(out, StandardCharsets.UTF_8))) {
+        try (JsonWriter jsonWriter = GSON.newJsonWriter(new OutputStreamWriter(out, StandardCharsets.UTF_8))) {
             jsonWriter.beginObject();
             for (Object key : props.keySet()) {
-                jsonWriter.name((String) key);
-                jsonWriter.value(props.getProperty((String) key));
+                String name = (String) key;
+                jsonWriter.name(name);
+                jsonWriter.value(props.getProperty(name));
             }
             jsonWriter.endObject();
             jsonWriter.flush();
